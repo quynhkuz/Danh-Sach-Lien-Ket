@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// 1. Khai báo cấu trúc danh sách móc nối đơn các Giảng viên
+// 1. Khai bao cau truc danh sach moc noi don cac Giang vien
 typedef struct Node {
     char hoTen[50];
     char hocVi[10]; // "TS", "ThS", "CN"
@@ -11,7 +11,7 @@ typedef struct Node {
     struct Node* next;
 } Node;
 
-// Hàm tạo 1 nút giảng viên mới
+// Ham tao 1 nut giang vien moi
 Node* createNode(char* hoTen, char* hocVi, int soTietDay, double donGia) {
     Node* newNode = (Node*)malloc(sizeof(Node));
     strcpy(newNode->hoTen, hoTen);
@@ -22,41 +22,44 @@ Node* createNode(char* hoTen, char* hocVi, int soTietDay, double donGia) {
     return newNode;
 }
 
-// Hàm bổ sung vào đầu danh sách (sử dụng con trỏ cấp 2 để thay đổi head)
+// Ham bo sung vao dau danh sach (su dung con tro cap 2 de thay doi head)
 void insertHead(Node** head, char* hoTen, char* hocVi, int soTietDay, double donGia) {
     Node* newNode = createNode(hoTen, hocVi, soTietDay, donGia);
     newNode->next = *head;
     *head = newNode;
 }
 
-// Hàm bổ sung vào cuối danh sách
+// Ham bo sung vao cuoi danh sach
 void insertTail(Node** head, char* hoTen, char* hocVi, int soTietDay, double donGia) {
     Node* newNode = createNode(hoTen, hocVi, soTietDay, donGia);
+
     if (*head == NULL) {
         *head = newNode;
         return;
     }
+
     Node* temp = *head;
     while (temp->next != NULL) {
         temp = temp->next;
     }
+
     temp->next = newNode;
 }
 
-// Hàm lấy hệ số dựa trên học vị
+// Ham lay he so dua tren hoc vi
 double getHeSo(char* hocVi) {
     if (strcmp(hocVi, "TS") == 0) return 1.5;
     if (strcmp(hocVi, "ThS") == 0) return 1.0;
     if (strcmp(hocVi, "CN") == 0) return 0.5;
-    return 1.0; // Mặc định
+    return 1.0; // Mac dinh
 }
 
-// Hàm tính tiền giảng dạy
+// Ham tinh tien giang day
 double tinhTienGiangDay(Node* p) {
     return p->soTietDay * p->donGia * getHeSo(p->hocVi);
 }
 
-// 2. Nhập danh sách móc nối n giảng viên từ bàn phím
+// 2. Nhap danh sach moc noi n giang vien tu ban phim
 void inputList(Node** head, int n) {
     char hoTen[50];
     char hocVi[10];
@@ -64,93 +67,108 @@ void inputList(Node** head, int n) {
     double donGia;
 
     for (int i = 0; i < n; i++) {
-        printf("\nNhập thông tin giảng viên thứ %d:\n", i + 1);
-        
-        printf(" - Họ và tên: ");
-        // Sử dụng " %[^\n]" để xóa khoảng trắng thừa trước đó và đọc chuỗi có dấu cách
+        printf("\nNhap thong tin giang vien thu %d:\n", i + 1);
+
+        printf(" - Ho va ten: ");
         scanf(" %[^\n]", hoTen);
-        
-        printf(" - Học vị (TS/ThS/CN): ");
+
+        printf(" - Hoc vi (TS/ThS/CN): ");
         scanf("%s", hocVi);
-        
-        printf(" - Số tiết dạy: ");
+
+        printf(" - So tiet day: ");
         scanf("%d", &soTietDay);
-        
-        printf(" - Đơn giá: ");
+
+        printf(" - Don gia: ");
         scanf("%lf", &donGia);
 
-        // Thêm vào cuối danh sách
+        // Them vao cuoi danh sach
         insertTail(head, hoTen, hocVi, soTietDay, donGia);
     }
 }
 
-// 3. In danh sách móc nối ra màn hình
+// 3. In danh sach moc noi ra man hinh
 void printList(Node* head) {
     if (head == NULL) {
-        printf("Danh sách trống.\n");
+        printf("Danh sach trong.\n");
         return;
     }
-    
+
     printf("---------------------------------------------------------------------------------\n");
-    printf("%-25s %-12s %-15s %-15s %-18s\n", "Họ và tên", "Học vị", "Số tiết dạy", "Đơn giá", "Thành tiền");
+    printf("%-25s %-12s %-15s %-15s %-18s\n",
+           "Ho va ten", "Hoc vi", "So tiet day", "Don gia", "Thanh tien");
     printf("---------------------------------------------------------------------------------\n");
 
     Node* temp = head;
     while (temp != NULL) {
-        printf("%-25s %-12s %-15d %-15.0f %-18.0f\n", 
-               temp->hoTen, temp->hocVi, temp->soTietDay, temp->donGia, tinhTienGiangDay(temp));
+        printf("%-25s %-12s %-15d %-15.0f %-18.0f\n",
+               temp->hoTen,
+               temp->hocVi,
+               temp->soTietDay,
+               temp->donGia,
+               tinhTienGiangDay(temp));
         temp = temp->next;
     }
+
     printf("---------------------------------------------------------------------------------\n");
 }
 
-// 4. Tìm và in ra màn hình các giảng viên có học vị là “ThS”
+// 4. Tim va in ra man hinh cac giang vien co hoc vi la "ThS"
 void findThS(Node* head) {
     int found = 0;
     Node* temp = head;
-    
-    printf("\n--- DANH SÁCH GIẢNG VIÊN CÓ HỌC VỊ 'ThS' ---\n");
+
+    printf("\n--- DANH SACH GIANG VIEN CO HOC VI 'ThS' ---\n");
+
     while (temp != NULL) {
         if (strcmp(temp->hocVi, "ThS") == 0) {
             if (!found) {
-                printf("%-25s %-15s %-15s\n", "Họ và tên", "Số tiết dạy", "Đơn giá");
+                printf("%-25s %-15s %-15s\n",
+                       "Ho va ten", "So tiet day", "Don gia");
                 found = 1;
             }
-            printf("%-25s %-15d %-15.0f\n", temp->hoTen, temp->soTietDay, temp->donGia);
+
+            printf("%-25s %-15d %-15.0f\n",
+                   temp->hoTen,
+                   temp->soTietDay,
+                   temp->donGia);
         }
+
         temp = temp->next;
     }
-    
+
     if (!found) {
-        printf("Không có giảng viên nào có học vị 'ThS'.\n");
+        printf("Khong co giang vien nao co hoc vi 'ThS'.\n");
     }
 }
 
-// 5. Sắp xếp các giảng viên theo số tiết dạy giảm dần (Hoán vị dữ liệu)
+// 5. Sap xep cac giang vien theo so tiet day giam dan (Hoan vi du lieu)
 void sortListDescending(Node* head) {
-    if (head == NULL || head->next == NULL) return;
+    if (head == NULL || head->next == NULL)
+        return;
 
     for (Node* i = head; i->next != NULL; i = i->next) {
         for (Node* j = i->next; j != NULL; j = j->next) {
+
             if (i->soTietDay < j->soTietDay) {
-                // Đổi chỗ Họ Tên
+
+                // Doi cho Ho Ten
                 char tempHoTen[50];
                 strcpy(tempHoTen, i->hoTen);
                 strcpy(i->hoTen, j->hoTen);
                 strcpy(j->hoTen, tempHoTen);
 
-                // Đổi chỗ Học Vị
+                // Doi cho Hoc Vi
                 char tempHocVi[10];
                 strcpy(tempHocVi, i->hocVi);
                 strcpy(i->hocVi, j->hocVi);
                 strcpy(j->hocVi, tempHocVi);
 
-                // Đổi chỗ Số tiết dạy
+                // Doi cho So tiet day
                 int tempSoTiet = i->soTietDay;
                 i->soTietDay = j->soTietDay;
                 j->soTietDay = tempSoTiet;
 
-                // Đổi chỗ Đơn giá
+                // Doi cho Don gia
                 double tempDonGia = i->donGia;
                 i->donGia = j->donGia;
                 j->donGia = tempDonGia;
@@ -159,9 +177,10 @@ void sortListDescending(Node* head) {
     }
 }
 
-// Hàm giải phóng bộ nhớ của danh sách móc nối
+// Ham giai phong bo nho cua danh sach moc noi
 void freeList(Node* head) {
     Node* temp;
+
     while (head != NULL) {
         temp = head;
         head = head->next;
@@ -169,30 +188,30 @@ void freeList(Node* head) {
     }
 }
 
-// Hàm main điều khiển
+// Ham main dieu khien
 int main() {
     Node* head = NULL;
     int n;
 
-    printf("Nhập số lượng giảng viên n: ");
+    printf("Nhap so luong giang vien n: ");
     scanf("%d", &n);
-    
-    // Gọi hàm nhập (truyền địa chỉ con trỏ head)
+
+    // Goi ham nhap (truyen dia chi con tro head)
     inputList(&head, n);
 
-    // In danh sách ban đầu
-    printf("\n--- DANH SÁCH GIẢNG VIÊN VỪA NHẬP ---\n");
+    // In danh sach ban dau
+    printf("\n--- DANH SACH GIANG VIEN VUA NHAP ---\n");
     printList(head);
 
-    // Tìm kiếm giảng viên ThS
+    // Tim kiem giang vien ThS
     findThS(head);
 
-    // Sắp xếp danh sách giảm dần theo số tiết dạy
-    printf("\n--- DANH SÁCH SAU KHI SẮP XẾP GIẢM DẦN THEO SỐ TIẾT DẠY ---\n");
+    // Sap xep danh sach giam dan theo so tiet day
+    printf("\n--- DANH SACH SAU KHI SAP XEP GIAM DAN THEO SO TIET DAY ---\n");
     sortListDescending(head);
     printList(head);
 
-    // Giải phóng bộ nhớ động trước khi kết thúc chương trình
+    // Giai phong bo nho dong truoc khi ket thuc chuong trinh
     freeList(head);
 
     return 0;
